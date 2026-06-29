@@ -29,10 +29,8 @@ export class AgentManager {
     // Initialize Cline process
     // We launch 'cline' in the agent's directory to isolate context.
     
-    const shell = process.platform === 'win32' ? 'powershell.exe' : 'bash';
+    const command = process.platform === 'win32' ? 'cline.cmd' : 'cline';
     
-    // In a real implementation, we would pass specific flags.
-    // For now, we start the shell and then send the 'cline' command.
     // Sanitize environment variables to prevent exposing sensitive information
     const sanitizedEnv = {
       PATH: process.env.PATH,
@@ -47,7 +45,7 @@ export class AgentManager {
       // Add other necessary but safe variables here
     };
 
-    const ptyProcess = pty.spawn(shell, [], {
+    const ptyProcess = pty.spawn(command, [], {
       name: 'xterm-color',
       cols: 80,
       rows: 30,
@@ -68,12 +66,6 @@ export class AgentManager {
       createdAt: Date.now()
     });
 
-    // Start Cline immediately
-    // If we want JSON mode, we'd use: ptyProcess.write('cline --json\r');
-    // But for the "Mission Control" visual terminal, standard output is fine for now.
-    // We send a clear screen first just in case.
-    ptyProcess.write('cline\r'); 
-
     return agentId;
   }
 
@@ -89,7 +81,13 @@ export class AgentManager {
     const agent = this.agents.get(agentId);
     if (!agent) throw new Error('Agent not found');
     
+    // Sanitize message: strip all control characters except newline-related ones if needed.
+    // However, for a PTY, we usually want to allow only printable characters and a limited set of control characters.
+    // In this context, we strip everything below space except \r and \n (though we append \r anyway).
+    // Specifically, we must strip \x03 (ETX/Ctrl+C), \x04 (EOT/Ctrl+D), \x1a (SUB/Ctrl+Z), etc.
+    const sanitizedMessage = message.replace(/[\x00-\x09\x0b-\x1f\x7f]/g, '');
+
     // Send input to the PTY process
-    agent.process.write(message + '\r');
+    agent.process.write(sanitizedMessage + '\r');
   }
 }
