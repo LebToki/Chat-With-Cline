@@ -186,8 +186,6 @@ const App: React.FC = () => {
       <Sidebar
         selectedProvider={activeAgent?.config.provider || ProviderType.GEMINI}
         setProvider={(p) => setAgents(prev => prev.map(a => a.id === activeAgentId ? { ...a, config: { ...a.config, provider: p } } : a))}
-        isSettingsOpen={false}
-        setSettingsOpen={() => { }}
       />
 
       <FileExplorer />

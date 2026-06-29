@@ -6,15 +6,11 @@ import { ProviderType } from '../types';
 interface SidebarProps {
   selectedProvider: ProviderType;
   setProvider: (p: ProviderType) => void;
-  isSettingsOpen: boolean;
-  setSettingsOpen: (open: boolean) => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ 
   selectedProvider, 
-  setProvider, 
-  isSettingsOpen, 
-  setSettingsOpen 
+  setProvider
 }) => {
   const providers = Object.values(ProviderType);
 
