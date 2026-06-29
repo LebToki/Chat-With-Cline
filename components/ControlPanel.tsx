@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Icons } from '../constants';
 import { ToolCall, Task } from '../types';
 
@@ -30,6 +30,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
 
   const completedCount = tasks.filter(t => t.completed).length;
   const progress = tasks.length > 0 ? (completedCount / tasks.length) * 100 : 0;
+
+  const reversedToolCalls = useMemo(() => {
+    return [...toolCalls].reverse();
+  }, [toolCalls]);
 
   return (
     <div className="w-80 glass-panel border-l border-white/5 flex flex-col hidden xl:flex">
@@ -82,12 +86,12 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
       </div>
       
       <div className="flex-1 overflow-y-auto p-4 flex flex-col space-y-2">
-        {toolCalls.length === 0 ? (
+        {reversedToolCalls.length === 0 ? (
           <div className="text-zinc-600 text-sm italic text-center mt-8">
             No active processes...
           </div>
         ) : (
-          toolCalls.slice().reverse().map(call => (
+          reversedToolCalls.map(call => (
             <div key={call.id} className="bg-zinc-900/50 border border-white/5 rounded-lg p-3 hover:border-white/20 transition-all text-sm">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-mono text-blue-400 text-xs">{call.name}</span>
